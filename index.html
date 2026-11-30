@@ -217,11 +217,6 @@ main{max-width:640px;margin:0 auto;padding:14px 16px calc(env(safe-area-inset-bo
 .act-ctl .act-plus:active{background:var(--primary-dark)}
 .act-ctl svg.ic{width:18px;height:18px;stroke-width:2.4}
 .act-ctl small{font-size:12px;font-weight:600;opacity:.85;margin-left:2px}
-.act-st{flex-basis:100%;display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-top:6px;font-size:13px;color:var(--text2)}
-.act-st .lbl{margin-right:auto;font-size:12px;color:var(--text3)}
-.act-st button{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--border);background:var(--surface);color:var(--text2);display:grid;place-items:center}
-.act-st button svg.ic{width:15px;height:15px}
-.act-st b{min-width:2em;text-align:center;font-size:17px;color:var(--text);font-variant-numeric:tabular-nums}
 /* カレンダー */
 .cal-head{display:flex;align-items:center;gap:8px;margin:0 0 6px}
 .cal-head b{flex:1;font-size:20px;color:var(--text);letter-spacing:.04em}
@@ -1247,7 +1242,7 @@ function homeView() {
       <div class="row-main">
         <div class="row-title">${esc(p.name)}</div>
         <div class="row-meta">${p.timer?.running ? `<span class="badge">${ic('clock')}編み中</span>` : ''}${pausedLabel(p)}<span>${done} / ${total} 工程</span><div class="bar"><span style="width:${pct}%"></span></div>${n ? `<span class="badge">完成 ${n}</span>` : ''}</div>
-        ${p.startedAt ? `<div class="row-sub">${(r => hasRowSteps(p) && r !== null ? `<b>いま${r === 0 ? '作り目' : r + '段目'}${p.counter?.st ? `・${p.counter.st}目` : ''}</b>` : p.counter?.row || p.counter?.st ? `<b>${p.counter.row || 0}段・${p.counter.st || 0}目</b>` : '')(currentRow(p.steps))}<span>${fmtDate(p.startedAt)} から</span></div>` : ''}
+        ${p.startedAt ? `<div class="row-sub">${(r => hasRowSteps(p) && r !== null ? `<b>いま${r === 0 ? '作り目' : r + '段目'}</b>` : '')(currentRow(p.steps))}<span>${fmtDate(p.startedAt)} から</span></div>` : ''}
       </div>
       <button class="row-del" data-action="delpattern" data-id="${p.id}" aria-label="削除">${ic('trash')}</button>
     </div></li>`;
@@ -1311,10 +1306,8 @@ function setPause(p, i) {
 }
 
 /* ===== いまの工程を大きいボタンで進める =====
-   工程一覧の「いまの工程」に、押しやすい −／＋ と目の数を出す
-   p.counter = { st: 目の数 }（工程が進むと0に戻る） */
+   工程一覧の「いまの工程」に、押しやすい −／＋ を出す */
 const hasRowSteps = p => p.steps.some(s => /^\d/.test(String(s.row || '')));
-const cnt = p => (p.counter = p.counter || { mode: 'row', step: 1, st: 0, row: 0 });
 // 工程を1つ進める／戻す（タップでチェックするのと同じ動き）
 function stepForward(p) {
   const i = p.steps.findIndex(x => !x.done);
@@ -1338,14 +1331,8 @@ function stepBack(p) {
 // ＋：いまの工程を1つ進める（段の工程なら1段）。−：1つ戻す
 function actMove(p, sign) {
   if (!(sign > 0 ? stepForward(p) : stepBack(p))) { toast(sign > 0 ? '全部編み終わっています' : 'これ以上戻せません'); return; }
-  cnt(p).st = 0;
   navigator.vibrate?.(8);
   if (sign > 0 && p.steps.every(s => s.done)) toast('全工程チェック完了！');
-  p.updatedAt = Date.now(); save(); update();
-}
-function stMove(p, sign) {
-  const c = cnt(p); c.st = Math.max(0, (c.st || 0) + sign);
-  navigator.vibrate?.(5);
   p.updatedAt = Date.now(); save(); update();
 }
 // いまの工程の下に出すボタン
@@ -1357,10 +1344,6 @@ function actControls(p, st, i) {
   return `<div class="act-ctl">
       <button class="act-minus" data-action="actminus" aria-label="1つ戻す" ${canBack ? '' : 'disabled'}>${ic('minus')}</button>
       <button class="act-plus" data-action="actplus">${label}</button>
-    </div>
-    <div class="act-st"><span class="lbl">目を数える</span>
-      <button data-action="stminus" aria-label="目を減らす">${ic('minus')}</button><b>${p.counter?.st || 0}</b>目
-      <button data-action="stplus" aria-label="目を増やす">${ic('plus')}</button>
     </div>`;
 }
 
@@ -1514,7 +1497,7 @@ let lpTimer = null, lpStart = null, lpEl = null, suppressClick = 0;
 function lpCancel() { clearTimeout(lpTimer); lpTimer = null; lpEl?.classList.remove('pressing'); lpEl = null; }
 document.addEventListener('pointerdown', e => {
   const st = e.target.closest('.step');
-  if (!st || e.target.closest('.pause-btn, .act-ctl, .act-st, .cnt-pill') || view.screen !== 'pattern') return;
+  if (!st || e.target.closest('.pause-btn, .act-ctl, .cnt-pill') || view.screen !== 'pattern') return;
   lpCancel(); lpEl = st; lpStart = [e.clientX, e.clientY];
   st.classList.add('pressing');
   lpTimer = setTimeout(() => {
@@ -1908,8 +1891,6 @@ document.addEventListener('click', e => {
   switch (a) {
     case 'actplus': actMove(p, 1); break;
     case 'actminus': actMove(p, -1); break;
-    case 'stplus': stMove(p, 1); break;
-    case 'stminus': stMove(p, -1); break;
     case 'calmove': { const [y, m] = calMonth.split('-').map(Number), d = new Date(y, m - 1 + +el.dataset.d, 1); calMonth = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; render(); break; }
     case 'calsel': calSel = el.dataset.d; if (el.dataset.d.slice(0, 7) !== calMonth) calMonth = el.dataset.d.slice(0, 7); render(); break;
     case 'caltoday': calMonth = today().slice(0, 7); calSel = today(); render(); break;
