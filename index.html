@@ -197,26 +197,27 @@ main{max-width:640px;margin:0 auto;padding:14px 16px calc(env(safe-area-inset-bo
 .photo-adds .photo-add{flex:1}
 /* ===== やわらかい見た目（毛糸っぽく） ===== */
 .header.top{background:var(--bg);box-shadow:none;padding-bottom:4px}
-.garland{height:14px;margin:2px 16px 8px;background-repeat:round no-repeat;background-size:16px 14px;background-position:center;pointer-events:none}
+.garland{height:14px;margin:2px 16px 8px;display:flex;justify-content:space-between;overflow:hidden;pointer-events:none}
+.garland svg{flex:none;width:16px;height:14px;fill:#8fd0ba}
 .list,.panel{border-radius:18px;box-shadow:0 3px 10px var(--shadow)}
 .btn,.hbtn{border-radius:999px}
-.btn{padding:10px 14px}
-.timer .tbtn{padding:7px 12px;font-size:13px}
+.btn{padding:8px 12px;font-size:13px}
+.timer .tbtn{padding:6px 12px;font-size:13px}
 .btn.primary,.hbtn.primary{outline:1.5px dashed rgba(255,255,255,.75);outline-offset:-5px}
 .bottom-nav{border-top:none;background:var(--surface2);box-shadow:0 -2px 12px var(--shadow)}
 .nav-item{gap:3px;padding:8px 2px 7px}
 .nav-pill{display:grid;place-items:center;width:58px;height:32px;border-radius:16px;transition:background .2s}
 .nav-item.active .nav-pill{background:var(--primary-pale);box-shadow:inset 0 0 0 1.5px var(--primary-light)}
 /* いまの工程：大きいボタンで進める */
-.step.next.act{flex-wrap:wrap;background:var(--primary-pale);box-shadow:inset 4px 0 0 var(--primary);padding-bottom:12px}
-.act-ctl{flex-basis:100%;display:flex;gap:8px;margin-top:8px}
-.act-ctl button{height:44px;border-radius:22px;border:1.5px solid var(--primary-light);background:var(--surface);color:var(--primary);display:flex;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:14px}
+.step.next.act{flex-wrap:wrap;background:var(--primary-pale);box-shadow:inset 4px 0 0 var(--primary);padding-bottom:10px}
+.act-ctl{flex-basis:100%;display:flex;gap:6px;margin-top:6px}
+.act-ctl button{height:36px;border-radius:18px;border:1.5px solid var(--primary-light);background:var(--surface);color:var(--primary);display:flex;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:13px}
 .act-ctl button:disabled{opacity:.35}
-.act-ctl .act-minus{width:52px;flex:none}
-.act-ctl .act-plus{flex:1;background:var(--primary);border-color:var(--primary);color:#fff;outline:1.5px dashed rgba(255,255,255,.75);outline-offset:-4px}
+.act-ctl .act-minus{width:44px;flex:none}
+.act-ctl .act-plus{flex:1;background:var(--primary);border-color:var(--primary);color:#fff;outline:1.5px dashed rgba(255,255,255,.75);outline-offset:-4px;gap:4px}
 .act-ctl .act-plus:active{background:var(--primary-dark)}
-.act-ctl svg.ic{width:18px;height:18px;stroke-width:2.4}
-.act-ctl small{font-size:12px;font-weight:600;opacity:.85;margin-left:2px}
+.act-ctl svg.ic{width:16px;height:16px;stroke-width:2.4}
+.act-ctl small{font-size:11px;font-weight:600;opacity:.85;margin-left:2px}
 /* カレンダー */
 .cal-head{display:flex;align-items:center;gap:8px;margin:0 0 6px}
 .cal-head b{flex:1;font-size:20px;color:var(--text);letter-spacing:.04em}
@@ -1203,7 +1204,15 @@ function render() {
   document.getElementById('app').innerHTML = screens[view.screen]() + navView();
   document.querySelectorAll('textarea[data-field]').forEach(autoGrow);
   hydratePhotos();
+  fillGarland();
 }
+function fillGarland() {
+  document.querySelectorAll('.garland').forEach(el => {
+    const n = Math.max(1, Math.floor(el.clientWidth / 18));
+    if (el.childElementCount !== n) el.innerHTML = HEART.repeat(n);
+  });
+}
+window.addEventListener('resize', fillGarland);
 
 function syncBadge() {
   if (syncStatus === 'off') return '<span id="syncBadge"></span>';
@@ -1211,9 +1220,9 @@ function syncBadge() {
   const label = { syncing: '保存中', ok: '保存済み', error: '未保存' }[syncStatus];
   return `<button class="sync-badge ${syncStatus}" id="syncBadge" data-action="tab" data-tab="settings">${ic(icon)}${label}</button>`;
 }
-const header = (title, logo, right = '') => `<header class="header top"><h1>${logo ? `<span class="logo">${ic('flower')}</span>` : ''}${title}</h1>${right}${syncBadge()}</header><div class="garland" style="background-image:url('${GARLAND}')"></div>`;
+const header = (title, logo, right = '') => `<header class="header top"><h1>${logo ? `<span class="logo">${ic('flower')}</span>` : ''}${title}</h1>${right}${syncBadge()}</header><div class="garland" aria-hidden="true"></div>`;
 // 見出しの下の飾り：メリヤス編みの編み目（Vの形）を1列に並べた小さな模様
-const GARLAND = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 14"><g fill="#8fd0ba"><ellipse cx="5.4" cy="7" rx="2.7" ry="5.4" transform="rotate(-28 5.4 7)"/><ellipse cx="10.6" cy="7" rx="2.7" ry="5.4" transform="rotate(28 10.6 7)"/></g></svg>`);
+const HEART = '<svg viewBox="0 0 16 14" aria-hidden="true"><ellipse cx="5.4" cy="7" rx="2.7" ry="5.4" transform="rotate(-28 5.4 7)"/><ellipse cx="10.6" cy="7" rx="2.7" ry="5.4" transform="rotate(28 10.6 7)"/></svg>';
 const subHeader = (left, title, right) => `<header class="header">${left}<h1 class="sub">${title}</h1>${right}</header>`;
 
 function navView() {
@@ -1520,8 +1529,7 @@ function patternBody(p) {
       <span class="body"><span class="text">${esc(st.text)}</span>${st.count > 1 && !st.done ? `<span class="cnt-bar"><span style="width:${Math.round((st.n || 0) / st.count * 100)}%"></span></span>` : ''}${st.note ? `<span class="tip">${ic('bulb')}<span>${esc(st.note)}</span></span>` : ''}${isPaused(st) ? `<span class="pause-note">${ic('bookmark')}途中${st.pause ? '：' + esc(st.pause) : ''}</span>` : ''}</span>
       ${!st.done && (i === nextIdx || isPaused(st)) ? `<button class="pause-btn ${isPaused(st) ? 'on' : ''}" data-action="pause" data-idx="${i}" aria-label="しおり（編み途中の印）">${ic('bookmark')}</button>` : ''}
       ${st.count > 1 && i !== nextIdx ? `<span class="cnt-pill">${(st.n || 0) > 0 && !st.done ? `<button class="minus" data-action="cntdown" data-idx="${i}" aria-label="1つ戻す">−</button>` : ''}${st.n || 0} / ${st.count}${st.byRow ? '段' : ''}</span>` : ''}
-      <span class="check" role="checkbox" aria-checked="${!!st.done}">${st.done ? ic('check') : ''}</span>
-      ${i === nextIdx ? actControls(p, st, i) : ''}
+      ${i === nextIdx ? actControls(p, st, i) : `<span class="check" role="checkbox" aria-checked="${!!st.done}">${st.done ? ic('check') : ''}</span>`}
     </li>`).join('');
   const recs = recordsOf(p.id).sort(byDateDesc);
   return `
