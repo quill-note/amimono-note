@@ -197,7 +197,7 @@ main{max-width:640px;margin:0 auto;padding:14px 16px calc(env(safe-area-inset-bo
 .photo-adds .photo-add{flex:1}
 /* ===== やわらかい見た目（毛糸っぽく） ===== */
 .header.top{background:var(--bg);box-shadow:none;padding-bottom:4px}
-.garland{height:12px;margin:2px 16px 8px;background-repeat:repeat-x;background-size:16px 12px;background-position:center;pointer-events:none}
+.garland{height:14px;margin:2px 16px 8px;background-repeat:repeat-x;background-size:16px 14px;background-position:center;pointer-events:none}
 .list,.panel{border-radius:18px;box-shadow:0 3px 10px var(--shadow)}
 .btn,.hbtn{border-radius:999px}
 .btn.primary,.hbtn.primary{outline:1.5px dashed rgba(255,255,255,.75);outline-offset:-5px}
@@ -1216,7 +1216,7 @@ function syncBadge() {
 }
 const header = (title, logo, right = '') => `<header class="header top"><h1>${logo ? `<span class="logo">${ic('flower')}</span>` : ''}${title}</h1>${right}${syncBadge()}</header><div class="garland" style="background-image:url('${GARLAND}')"></div>`;
 // 見出しの下の飾り：メリヤス編みの編み目（Vの形）を1列に並べた小さな模様
-const GARLAND = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 12"><g fill="#8fd0ba" fill-opacity=".8"><path d="M1.5 1.5Q5.5 2.5 7.6 10.5Q3 9.5 1.5 1.5Z"/><path d="M14.5 1.5Q10.5 2.5 8.4 10.5Q13 9.5 14.5 1.5Z"/></g></svg>`);
+const GARLAND = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 14"><g fill="#8fd0ba"><ellipse cx="5.4" cy="7" rx="2.7" ry="5.4" transform="rotate(-28 5.4 7)"/><ellipse cx="10.6" cy="7" rx="2.7" ry="5.4" transform="rotate(28 10.6 7)"/></g></svg>`);
 const subHeader = (left, title, right) => `<header class="header">${left}<h1 class="sub">${title}</h1>${right}</header>`;
 
 function navView() {
