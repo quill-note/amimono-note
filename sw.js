@@ -1,6 +1,6 @@
 // オフライン対応用。ネット優先で最新を取りに行き、つながらないときだけキャッシュを使う。
 // （GitHubで更新したのに反映されない…を避けるため）
-const CACHE = 'amimono-note-v13';
+const CACHE = 'amimono-note-v14';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -18,7 +18,8 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(
-    fetch(e.request)
+    // no-cache：ブラウザの一時保存（GitHub Pagesは10分）を使わず、毎回サーバーに新しい版がないか確かめる
+    fetch(e.request, { cache: 'no-cache' })
       .then(res => {
         const copy = res.clone();
         caches.open(CACHE).then(c => c.put(e.request, copy));
