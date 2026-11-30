@@ -200,7 +200,7 @@ main{max-width:640px;margin:0 auto;padding:14px 16px calc(env(safe-area-inset-bo
 .list,.panel{border-radius:18px;box-shadow:0 3px 10px var(--shadow)}
 .btn,.hbtn{border-radius:999px}
 .btn{padding:8px 12px;font-size:13px}
-.timer .tbtn{padding:6px 12px;font-size:13px}
+.timer .tbtn{padding:0 14px;height:38px;min-width:124px;font-size:13px;justify-content:center}
 .btn.primary,.hbtn.primary{position:relative}
 /* 糸で縫ったようなステッチ：少し太めで端の丸い縫い目 */
 .btn.primary::after,.hbtn.primary::after{content:"";position:absolute;inset:4px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect x='1' y='1' rx='14' ry='14' style='width:calc(100%25 - 2px);height:calc(100%25 - 2px)' fill='none' stroke='white' stroke-opacity='.8' stroke-width='1.8' stroke-linecap='round' stroke-dasharray='4 4.5'/%3E%3C/svg%3E") no-repeat}
@@ -1302,7 +1302,7 @@ function timerView(p) {
     ${ic('clock').replace('class="ic"', 'class="ic clock"')}
     <div class="tbox"><span class="t" id="timerTime">${clock(ms)}</span><span class="tsub">${on ? '編んでいます' : ms ? '合計の時間' : 'タイマー'}</span></div>
     <button class="btn-icon tedit" data-action="timeredit" aria-label="時間を手で入れる">${ic('pen')}</button>
-    <button class="btn ${on || (p.steps.length && p.steps.every(x => x.done)) ? 'outline' : 'primary'} tbtn" data-action="timer">${on ? ic('pause') + '休憩' : ic('play') + (ms ? '再開' : '編みはじめる')}</button>
+    <button class="btn ${on || (p.steps.length && p.steps.every(x => x.done)) ? 'outline' : 'primary'} tbtn" data-action="timer">${on ? ic('pause') + '休憩' : ic('play') + (ms >= 1000 ? '再開' : '編みはじめる')}</button>
   </div>`;
 }
 const durInputs = (min = 0) => `<div class="dur"><input type="number" id="dH" min="0" inputmode="numeric" value="${min ? Math.floor(min / 60) : ''}" placeholder="0">時間<input type="number" id="dM" min="0" max="59" inputmode="numeric" value="${min ? min % 60 : ''}" placeholder="0">分</div>`;
