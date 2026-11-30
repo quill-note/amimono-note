@@ -197,29 +197,31 @@ main{max-width:640px;margin:0 auto;padding:14px 16px calc(env(safe-area-inset-bo
 .photo-adds .photo-add{flex:1}
 /* ===== やわらかい見た目（毛糸っぽく） ===== */
 .header.top{background:var(--bg);box-shadow:none;padding-bottom:4px}
-.garland{height:14px;margin:2px 16px 8px;background-repeat:repeat-x;background-size:16px 14px;background-position:center;pointer-events:none}
+.garland{height:14px;margin:2px 16px 8px;background-repeat:round no-repeat;background-size:16px 14px;background-position:center;pointer-events:none}
 .list,.panel{border-radius:18px;box-shadow:0 3px 10px var(--shadow)}
 .btn,.hbtn{border-radius:999px}
+.btn{padding:10px 14px}
+.timer .tbtn{padding:7px 12px;font-size:13px}
 .btn.primary,.hbtn.primary{outline:1.5px dashed rgba(255,255,255,.75);outline-offset:-5px}
 .bottom-nav{border-top:none;background:var(--surface2);box-shadow:0 -2px 12px var(--shadow)}
 .nav-item{gap:3px;padding:8px 2px 7px}
 .nav-pill{display:grid;place-items:center;width:58px;height:32px;border-radius:16px;transition:background .2s}
 .nav-item.active .nav-pill{background:var(--primary-pale);box-shadow:inset 0 0 0 1.5px var(--primary-light)}
 /* いまの工程：大きいボタンで進める */
-.step.next.act{flex-wrap:wrap;background:var(--primary-pale);box-shadow:inset 4px 0 0 var(--primary);padding-bottom:14px}
-.act-ctl{flex-basis:100%;display:flex;gap:8px;margin-top:10px}
-.act-ctl button{height:54px;border-radius:27px;border:1.5px solid var(--primary-light);background:var(--surface);color:var(--primary);display:flex;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:16px}
+.step.next.act{flex-wrap:wrap;background:var(--primary-pale);box-shadow:inset 4px 0 0 var(--primary);padding-bottom:12px}
+.act-ctl{flex-basis:100%;display:flex;gap:8px;margin-top:8px}
+.act-ctl button{height:44px;border-radius:22px;border:1.5px solid var(--primary-light);background:var(--surface);color:var(--primary);display:flex;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:14px}
 .act-ctl button:disabled{opacity:.35}
-.act-ctl .act-minus{width:64px;flex:none}
-.act-ctl .act-plus{flex:1;background:var(--primary);border-color:var(--primary);color:#fff;outline:1.5px dashed rgba(255,255,255,.75);outline-offset:-5px}
+.act-ctl .act-minus{width:52px;flex:none}
+.act-ctl .act-plus{flex:1;background:var(--primary);border-color:var(--primary);color:#fff;outline:1.5px dashed rgba(255,255,255,.75);outline-offset:-4px}
 .act-ctl .act-plus:active{background:var(--primary-dark)}
-.act-ctl svg.ic{width:22px;height:22px;stroke-width:2.4}
-.act-ctl small{font-size:13px;font-weight:600;opacity:.85;margin-left:2px}
-.act-st{flex-basis:100%;display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:8px;font-size:13px;color:var(--text2)}
+.act-ctl svg.ic{width:18px;height:18px;stroke-width:2.4}
+.act-ctl small{font-size:12px;font-weight:600;opacity:.85;margin-left:2px}
+.act-st{flex-basis:100%;display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-top:6px;font-size:13px;color:var(--text2)}
 .act-st .lbl{margin-right:auto;font-size:12px;color:var(--text3)}
-.act-st button{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--border);background:var(--surface);color:var(--text2);display:grid;place-items:center}
-.act-st button svg.ic{width:18px;height:18px}
-.act-st b{min-width:2.2em;text-align:center;font-size:20px;color:var(--text);font-variant-numeric:tabular-nums}
+.act-st button{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--border);background:var(--surface);color:var(--text2);display:grid;place-items:center}
+.act-st button svg.ic{width:15px;height:15px}
+.act-st b{min-width:2em;text-align:center;font-size:17px;color:var(--text);font-variant-numeric:tabular-nums}
 /* カレンダー */
 .cal-head{display:flex;align-items:center;gap:8px;margin:0 0 6px}
 .cal-head b{flex:1;font-size:20px;color:var(--text);letter-spacing:.04em}
