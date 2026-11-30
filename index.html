@@ -100,7 +100,7 @@ main{max-width:640px;margin:0 auto;padding:14px 16px calc(env(safe-area-inset-bo
 .step .body{flex:1;min-width:0}
 .step .body .text{display:block}
 .cnt-pill{flex:none;display:inline-flex;align-items:center;gap:2px;padding:3px 10px;border-radius:14px;background:var(--primary-pale);color:var(--primary);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-.cnt-pill .minus{border:none;background:none;color:var(--primary);width:22px;height:22px;margin-left:-6px;display:grid;place-items:center;padding:0;font-size:16px;line-height:1}
+.cnt-pill .minus{border:1.5px solid var(--primary-light);background:var(--surface);color:var(--primary);width:30px;height:30px;border-radius:50%;margin:-4px 4px -4px -6px;display:grid;place-items:center;padding:0;font-size:18px;line-height:1}
 .cnt-next{display:block;font-size:11px;color:var(--primary);font-weight:600;margin-top:2px}
 .cnt-bar{display:block;height:3px;border-radius:2px;background:var(--surface2);margin-top:5px;overflow:hidden;max-width:160px}
 .cnt-bar span{display:block;height:100%;background:var(--primary)}
@@ -201,23 +201,15 @@ main{max-width:640px;margin:0 auto;padding:14px 16px calc(env(safe-area-inset-bo
 .btn,.hbtn{border-radius:999px}
 .btn{padding:8px 12px;font-size:13px}
 .timer .tbtn{padding:6px 12px;font-size:13px}
-.btn.primary,.hbtn.primary,.act-ctl .act-plus{position:relative}
+.btn.primary,.hbtn.primary{position:relative}
 /* 糸で縫ったようなステッチ：少し太めで端の丸い縫い目 */
-.btn.primary::after,.hbtn.primary::after,.act-ctl .act-plus::after{content:"";position:absolute;inset:4px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect x='1' y='1' rx='14' ry='14' style='width:calc(100%25 - 2px);height:calc(100%25 - 2px)' fill='none' stroke='white' stroke-opacity='.8' stroke-width='1.8' stroke-linecap='round' stroke-dasharray='4 4.5'/%3E%3C/svg%3E") no-repeat}
+.btn.primary::after,.hbtn.primary::after{content:"";position:absolute;inset:4px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect x='1' y='1' rx='14' ry='14' style='width:calc(100%25 - 2px);height:calc(100%25 - 2px)' fill='none' stroke='white' stroke-opacity='.8' stroke-width='1.8' stroke-linecap='round' stroke-dasharray='4 4.5'/%3E%3C/svg%3E") no-repeat}
 .bottom-nav{border-top:none;background:var(--surface2);box-shadow:0 -2px 12px var(--shadow)}
 .nav-item{gap:3px;padding:8px 2px 7px}
 .nav-pill{display:grid;place-items:center;width:58px;height:32px;border-radius:16px;transition:background .2s}
 .nav-item.active .nav-pill{background:var(--primary-pale);box-shadow:inset 0 0 0 1.5px var(--primary-light)}
-/* いまの工程：大きいボタンで進める */
-.step.next.act{flex-wrap:wrap;background:var(--primary-pale);box-shadow:inset 4px 0 0 var(--primary);padding-bottom:10px}
-.act-ctl{flex-basis:100%;display:flex;gap:6px;margin-top:6px}
-.act-ctl button{height:36px;border-radius:18px;border:1.5px solid var(--primary-light);background:var(--surface);color:var(--primary);display:flex;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:13px}
-.act-ctl button:disabled{opacity:.35}
-.act-ctl .act-minus{width:44px;flex:none}
-.act-ctl .act-plus{flex:1;background:var(--primary);border-color:var(--primary);color:#fff;gap:4px}
-.act-ctl .act-plus:active{background:var(--primary-dark)}
-.act-ctl svg.ic{width:16px;height:16px;stroke-width:2.4}
-.act-ctl small{font-size:11px;font-weight:600;opacity:.85;margin-left:2px}
+/* いまの工程：うすい緑と左の線で目立たせる */
+.step.next.act{background:var(--primary-pale);box-shadow:inset 4px 0 0 var(--primary)}
 /* カレンダー */
 .cal-head{display:flex;align-items:center;gap:8px;margin:0 0 6px}
 .cal-head b{flex:1;font-size:20px;color:var(--text);letter-spacing:.04em}
@@ -444,6 +436,7 @@ function logAdd(p, key, v) {
   e[key] = Math.max(0, (e[key] || 0) + v);
   if (!e.rows && !e.ms && !e.act) { delete day[p.id]; if (!Object.keys(day).length) delete state.log[d]; }
 }
+const hasRowSteps = p => p.steps.some(s => /^\d/.test(String(s.row || '')));
 // いままでに編み終わった段数（作り目は数えない）
 function rowsDone(p) {
   const got = new Set();   // 同じ段に工程が2つあっても1段と数える
@@ -1303,48 +1296,6 @@ function setPause(p, i) {
   p.updatedAt = Date.now(); save(); update();
 }
 
-/* ===== いまの工程を大きいボタンで進める =====
-   工程一覧の「いまの工程」に、押しやすい −／＋ を出す */
-const hasRowSteps = p => p.steps.some(s => /^\d/.test(String(s.row || '')));
-// 工程を1つ進める／戻す（タップでチェックするのと同じ動き）
-function stepForward(p) {
-  const i = p.steps.findIndex(x => !x.done);
-  if (i < 0) return false;
-  const st = p.steps[i];
-  if (st.count > 1) { st.n = Math.min(st.count, (st.n || 0) + 1); st.done = st.n >= st.count; }
-  else st.done = true;
-  if (st.done) delete st.pause;
-  markDay(p); return true;
-}
-function stepBack(p) {
-  let i = p.steps.findIndex(x => !x.done);
-  if (i < 0) i = p.steps.length;
-  const cur = p.steps[i];
-  if (cur && cur.count > 1 && cur.n > 0) { cur.n--; return true; }
-  const st = p.steps[i - 1];
-  if (!st) return false;
-  if (st.count > 1) st.n = st.count - 1;
-  st.done = false; return true;
-}
-// ＋：いまの工程を1つ進める（段の工程なら1段）。−：1つ戻す
-function actMove(p, sign) {
-  if (!(sign > 0 ? stepForward(p) : stepBack(p))) { toast(sign > 0 ? '全部編み終わっています' : 'これ以上戻せません'); return; }
-  navigator.vibrate?.(8);
-  if (sign > 0 && p.steps.every(s => s.done)) toast('全工程チェック完了！');
-  p.updatedAt = Date.now(); save(); update();
-}
-// いまの工程の下に出すボタン
-function actControls(p, st, i) {
-  const n = st.n || 0, a = parseInt(st.row), canBack = i > 0 || n > 0;
-  const label = st.count > 1
-    ? `${ic('plus')}${st.byRow ? `${a + n}段目ができた` : '1回できた'}<small>${n} / ${st.count}</small>`
-    : `${ic('check')}${String(st.row) === '0' ? '作り目ができた' : st.row ? `${esc(rowLabel(st.row))}ができた` : 'できた'}`;
-  return `<div class="act-ctl">
-      <button class="act-minus" data-action="actminus" aria-label="1つ戻す" ${canBack ? '' : 'disabled'}>${ic('minus')}</button>
-      <button class="act-plus" data-action="actplus">${label}</button>
-    </div>`;
-}
-
 function timerView(p) {
   const on = !!p.timer?.running, ms = elapsed(p);
   return `<div class="timer ${on ? 'on' : ''}">
@@ -1495,7 +1446,7 @@ let lpTimer = null, lpStart = null, lpEl = null, suppressClick = 0;
 function lpCancel() { clearTimeout(lpTimer); lpTimer = null; lpEl?.classList.remove('pressing'); lpEl = null; }
 document.addEventListener('pointerdown', e => {
   const st = e.target.closest('.step');
-  if (!st || e.target.closest('.pause-btn, .act-ctl, .cnt-pill') || view.screen !== 'pattern') return;
+  if (!st || e.target.closest('.pause-btn, .cnt-pill') || view.screen !== 'pattern') return;
   lpCancel(); lpEl = st; lpStart = [e.clientX, e.clientY];
   st.classList.add('pressing');
   lpTimer = setTimeout(() => {
@@ -1517,8 +1468,8 @@ function patternBody(p) {
       ${p.steps.some(x => x.row) ? `<span class="row-no">${esc(rowLabel(st.row))}</span>` : ''}
       <span class="body"><span class="text">${esc(st.text)}</span>${st.count > 1 && !st.done ? `<span class="cnt-bar"><span style="width:${Math.round((st.n || 0) / st.count * 100)}%"></span></span>` : ''}${st.note ? `<span class="tip">${ic('bulb')}<span>${esc(st.note)}</span></span>` : ''}${isPaused(st) ? `<span class="pause-note">${ic('bookmark')}途中${st.pause ? '：' + esc(st.pause) : ''}</span>` : ''}</span>
       ${!st.done && (i === nextIdx || isPaused(st)) ? `<button class="pause-btn ${isPaused(st) ? 'on' : ''}" data-action="pause" data-idx="${i}" aria-label="しおり（編み途中の印）">${ic('bookmark')}</button>` : ''}
-      ${st.count > 1 && i !== nextIdx ? `<span class="cnt-pill">${(st.n || 0) > 0 && !st.done ? `<button class="minus" data-action="cntdown" data-idx="${i}" aria-label="1つ戻す">−</button>` : ''}${st.n || 0} / ${st.count}${st.byRow ? '段' : ''}</span>` : ''}
-      ${i === nextIdx ? actControls(p, st, i) : `<span class="check" role="checkbox" aria-checked="${!!st.done}">${st.done ? ic('check') : ''}</span>`}
+      ${st.count > 1 ? `<span class="cnt-pill">${(st.n || 0) > 0 && !st.done ? `<button class="minus" data-action="cntdown" data-idx="${i}" aria-label="1つ戻す">−</button>` : ''}${st.n || 0} / ${st.count}${st.byRow ? '段' : ''}</span>` : ''}
+      <span class="check" role="checkbox" aria-checked="${!!st.done}">${st.done ? ic('check') : ''}</span>
     </li>`).join('');
   const recs = recordsOf(p.id).sort(byDateDesc);
   return `
@@ -1876,7 +1827,7 @@ document.addEventListener('click', e => {
   const a = el.dataset.action, idx = +el.dataset.idx, id = el.dataset.id;
   const p = findP(view.id);
   // 工程をチェックしたら、その前後の段数の差を今日の記録に足す
-  const logBefore = p && ['toggle', 'cntset', 'cntdown', 'actplus', 'actminus'].includes(a) ? { rows: rowsDone(p), done: p.steps.reduce((t, s) => t + (s.done ? 1 : 0) + (s.n || 0), 0) } : null;
+  const logBefore = p && ['toggle', 'cntset', 'cntdown'].includes(a) ? { rows: rowsDone(p), done: p.steps.reduce((t, s) => t + (s.done ? 1 : 0) + (s.n || 0), 0) } : null;
   if (logBefore) queueMicrotask(() => {
     const dr = rowsDone(p) - logBefore.rows, dd = p.steps.reduce((t, s) => t + (s.done ? 1 : 0) + (s.n || 0), 0) - logBefore.done;
     if (!dr && !dd) return;
@@ -1886,8 +1837,6 @@ document.addEventListener('click', e => {
   });
 
   switch (a) {
-    case 'actplus': actMove(p, 1); break;
-    case 'actminus': actMove(p, -1); break;
     case 'calmove': { const [y, m] = calMonth.split('-').map(Number), d = new Date(y, m - 1 + +el.dataset.d, 1); calMonth = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; render(); break; }
     case 'calsel': calSel = el.dataset.d; if (el.dataset.d.slice(0, 7) !== calMonth) calMonth = el.dataset.d.slice(0, 7); render(); break;
     case 'caltoday': calMonth = today().slice(0, 7); calSel = today(); render(); break;
