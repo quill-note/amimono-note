@@ -157,6 +157,7 @@ main{max-width:640px;margin:0 auto;padding:14px 16px calc(env(safe-area-inset-bo
 .dur{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--text2);white-space:nowrap}
 .dur input{flex:1;min-width:0;max-width:4.6em;width:auto!important;text-align:center;padding:10px 4px!important}
 .mat{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:10px 12px 10px 14px;margin-bottom:12px;font-size:13px;color:var(--text2);cursor:pointer}
+.mat-tag{font-size:11px;font-weight:700;color:#fff;background:#e0954f;border-radius:10px;padding:1px 8px;margin-left:2px}
 .mat.mat-empty{border-style:dashed;border-color:var(--primary-light);background:var(--primary-pale);color:var(--primary);font-weight:700;justify-content:center}
 .mat > svg.ic{color:var(--primary)}
 .mat .mbody{flex:1;min-width:0}
@@ -200,7 +201,7 @@ main{max-width:640px;margin:0 auto;padding:14px 16px calc(env(safe-area-inset-bo
 .list,.panel{border-radius:18px;box-shadow:0 3px 10px var(--shadow)}
 .btn,.hbtn{border-radius:999px}
 .btn{padding:8px 12px;font-size:13px}
-.timer .tbtn{padding:6px 12px;font-size:13px}
+.timer .tbtn{padding:0 14px;height:38px;min-width:124px;font-size:13px;justify-content:center}
 .btn.primary,.hbtn.primary{position:relative}
 /* 糸で縫ったようなステッチ：少し太めで端の丸い縫い目 */
 .btn.primary::after,.hbtn.primary::after{content:"";position:absolute;inset:4px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect x='1' y='1' rx='14' ry='14' style='width:calc(100%25 - 2px);height:calc(100%25 - 2px)' fill='none' stroke='white' stroke-opacity='.8' stroke-width='1.8' stroke-linecap='round' stroke-dasharray='4 4.5'/%3E%3C/svg%3E") no-repeat}
@@ -634,19 +635,26 @@ function prevCombos(p) {   // 過去の記録から、重ならない組み合�
 }
 function matView(p) {
   const t = matText(p.run);
-  if (!t) return `<div class="mat mat-empty" data-action="mat" role="button">${ic('yarn')}今回の糸・サイズ・針・作り目を入れる</div>`;
+  if (!t) return `<div class="mat mat-empty" data-action="mat" role="button">${ic('yarn')}今回の糸・サイズ・針・作り目を入れる<span class="mat-tag">未入力</span></div>`;
   return `<div class="mat" data-action="mat" role="button">${ic('yarn')}<span class="mbody"><span class="mlabel">今回の材料</span><span class="mval">${esc(t)}</span></span><span class="mpen">${ic('pen')}</span></div>`;
 }
-function editMat(p) {
+// 編みはじめ（タイマー開始・最初のチェック）に材料が空なら、1回だけ入力をすすめる
+function askMat(p) {
+  if (matText(p.run) || p.run?.asked) return;
+  p.run = { ...(p.run || {}), asked: true }; save();
+  editMat(p, true);
+}
+function editMat(p, remind = false) {
   const m = p.run || {}, prev = prevCombos(p);
   sheet(`<div class="sheet-title">${ic('flower')}今回の材料<button class="sheet-close" data-action="modal-close" aria-label="閉じる">${ic('x')}</button></div>
+    ${remind ? '<p class="ask-sub" style="margin:-4px 0 10px">編みはじめる前に入れておくと、完成のときにそのまま記録に入ります</p>' : ''}
     ${prev.length ? `<label class="label">前に使った組み合わせ（タップで入ります）</label>
       <div class="prev">${prev.map((r, i) => `<button data-action="fillprev" data-idx="${i}"><span class="pdate">${fmtDate(r.date)}</span>${esc(matText(r))}</button>`).join('')}</div>` : ''}
     ${matFields('r', m)}
-    <div class="actions"><button class="btn" data-ans="">やめる</button><button class="btn primary" data-ans="save">保存</button></div>`);
+    <div class="actions"><button class="btn" data-ans="">${remind ? 'あとで' : 'やめる'}</button><button class="btn primary" data-ans="save">保存</button></div>`);
   modalResolve = v => {
     if (v !== 'save') return;
-    p.run = readMat(formVals, 'r');
+    p.run = { ...readMat(formVals, 'r'), asked: true };
     p.updatedAt = Date.now(); save(); update();
   };
 }
@@ -1302,7 +1310,7 @@ function timerView(p) {
     ${ic('clock').replace('class="ic"', 'class="ic clock"')}
     <div class="tbox"><span class="t" id="timerTime">${clock(ms)}</span><span class="tsub">${on ? '編んでいます' : ms ? '合計の時間' : 'タイマー'}</span></div>
     <button class="btn-icon tedit" data-action="timeredit" aria-label="時間を手で入れる">${ic('pen')}</button>
-    <button class="btn ${on || (p.steps.length && p.steps.every(x => x.done)) ? 'outline' : 'primary'} tbtn" data-action="timer">${on ? ic('pause') + '休憩' : ic('play') + (ms ? '再開' : '編みはじめる')}</button>
+    <button class="btn ${on || (p.steps.length && p.steps.every(x => x.done)) ? 'outline' : 'primary'} tbtn" data-action="timer">${on ? ic('pause') + '休憩' : ic('play') + (ms >= 1000 ? '再開' : '編みはじめる')}</button>
   </div>`;
 }
 const durInputs = (min = 0) => `<div class="dur"><input type="number" id="dH" min="0" inputmode="numeric" value="${min ? Math.floor(min / 60) : ''}" placeholder="0">時間<input type="number" id="dM" min="0" max="59" inputmode="numeric" value="${min ? min % 60 : ''}" placeholder="0">分</div>`;
@@ -1826,6 +1834,8 @@ document.addEventListener('click', e => {
   if (!el || el.disabled) return;
   const a = el.dataset.action, idx = +el.dataset.idx, id = el.dataset.id;
   const p = findP(view.id);
+  // 編みはじめ（タイマーを動かす／最初の工程をチェック）に、材料の入れ忘れを1回だけお知らせ
+  if (p && ((a === 'timer' && !p.timer?.running) || (a === 'toggle' && !p.steps.some(s => s.done || s.n)))) queueMicrotask(() => askMat(p));
   // 工程をチェックしたら、その前後の段数の差を今日の記録に足す
   const logBefore = p && ['toggle', 'cntset', 'cntdown'].includes(a) ? { rows: rowsDone(p), done: p.steps.reduce((t, s) => t + (s.done ? 1 : 0) + (s.n || 0), 0) } : null;
   if (logBefore) queueMicrotask(() => {
