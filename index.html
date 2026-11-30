@@ -196,14 +196,14 @@ main{max-width:640px;margin:0 auto;padding:14px 16px calc(env(safe-area-inset-bo
 .photo-adds{display:flex;gap:8px}
 .photo-adds .photo-add{flex:1}
 /* ===== やわらかい見た目（毛糸っぽく） ===== */
-.header.top{background:var(--bg);box-shadow:none;padding-bottom:4px}
-.garland{height:14px;margin:2px 16px 8px;display:flex;justify-content:space-between;overflow:hidden;pointer-events:none}
-.garland svg{flex:none;width:16px;height:14px;fill:#8fd0ba}
+.header.top{background:var(--bg);box-shadow:none}
 .list,.panel{border-radius:18px;box-shadow:0 3px 10px var(--shadow)}
 .btn,.hbtn{border-radius:999px}
 .btn{padding:8px 12px;font-size:13px}
 .timer .tbtn{padding:6px 12px;font-size:13px}
-.btn.primary,.hbtn.primary{outline:1.5px dashed rgba(255,255,255,.75);outline-offset:-5px}
+.btn.primary,.hbtn.primary,.act-ctl .act-plus{position:relative}
+/* 糸で縫ったようなステッチ：少し太めで端の丸い縫い目 */
+.btn.primary::after,.hbtn.primary::after,.act-ctl .act-plus::after{content:"";position:absolute;inset:4px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect x='1' y='1' rx='14' ry='14' style='width:calc(100%25 - 2px);height:calc(100%25 - 2px)' fill='none' stroke='white' stroke-opacity='.8' stroke-width='1.8' stroke-linecap='round' stroke-dasharray='4 4.5'/%3E%3C/svg%3E") no-repeat}
 .bottom-nav{border-top:none;background:var(--surface2);box-shadow:0 -2px 12px var(--shadow)}
 .nav-item{gap:3px;padding:8px 2px 7px}
 .nav-pill{display:grid;place-items:center;width:58px;height:32px;border-radius:16px;transition:background .2s}
@@ -214,7 +214,7 @@ main{max-width:640px;margin:0 auto;padding:14px 16px calc(env(safe-area-inset-bo
 .act-ctl button{height:36px;border-radius:18px;border:1.5px solid var(--primary-light);background:var(--surface);color:var(--primary);display:flex;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:13px}
 .act-ctl button:disabled{opacity:.35}
 .act-ctl .act-minus{width:44px;flex:none}
-.act-ctl .act-plus{flex:1;background:var(--primary);border-color:var(--primary);color:#fff;outline:1.5px dashed rgba(255,255,255,.75);outline-offset:-4px;gap:4px}
+.act-ctl .act-plus{flex:1;background:var(--primary);border-color:var(--primary);color:#fff;gap:4px}
 .act-ctl .act-plus:active{background:var(--primary-dark)}
 .act-ctl svg.ic{width:16px;height:16px;stroke-width:2.4}
 .act-ctl small{font-size:11px;font-weight:600;opacity:.85;margin-left:2px}
@@ -1204,25 +1204,14 @@ function render() {
   document.getElementById('app').innerHTML = screens[view.screen]() + navView();
   document.querySelectorAll('textarea[data-field]').forEach(autoGrow);
   hydratePhotos();
-  fillGarland();
 }
-function fillGarland() {
-  document.querySelectorAll('.garland').forEach(el => {
-    const n = Math.max(1, Math.floor(el.clientWidth / 18));
-    if (el.childElementCount !== n) el.innerHTML = HEART.repeat(n);
-  });
-}
-window.addEventListener('resize', fillGarland);
-
 function syncBadge() {
   if (syncStatus === 'off') return '<span id="syncBadge"></span>';
   const icon = syncStatus === 'error' ? 'cloudOff' : 'cloud';
   const label = { syncing: '保存中', ok: '保存済み', error: '未保存' }[syncStatus];
   return `<button class="sync-badge ${syncStatus}" id="syncBadge" data-action="tab" data-tab="settings">${ic(icon)}${label}</button>`;
 }
-const header = (title, logo, right = '') => `<header class="header top"><h1>${logo ? `<span class="logo">${ic('flower')}</span>` : ''}${title}</h1>${right}${syncBadge()}</header><div class="garland" aria-hidden="true"></div>`;
-// 見出しの下の飾り：メリヤス編みの編み目（Vの形）を1列に並べた小さな模様
-const HEART = '<svg viewBox="0 0 16 14" aria-hidden="true"><ellipse cx="5.4" cy="7" rx="2.7" ry="5.4" transform="rotate(-28 5.4 7)"/><ellipse cx="10.6" cy="7" rx="2.7" ry="5.4" transform="rotate(28 10.6 7)"/></svg>';
+const header = (title, logo, right = '') => `<header class="header top"><h1>${logo ? `<span class="logo">${ic('flower')}</span>` : ''}${title}</h1>${right}${syncBadge()}</header>`;
 const subHeader = (left, title, right) => `<header class="header">${left}<h1 class="sub">${title}</h1>${right}</header>`;
 
 function navView() {
