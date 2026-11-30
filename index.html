@@ -1302,7 +1302,7 @@ function timerView(p) {
     ${ic('clock').replace('class="ic"', 'class="ic clock"')}
     <div class="tbox"><span class="t" id="timerTime">${clock(ms)}</span><span class="tsub">${on ? '編んでいます' : ms ? '合計の時間' : 'タイマー'}</span></div>
     <button class="btn-icon tedit" data-action="timeredit" aria-label="時間を手で入れる">${ic('pen')}</button>
-    <button class="btn ${on ? 'outline' : 'primary'} tbtn" data-action="timer">${on ? ic('pause') + '休憩' : ic('play') + (ms ? '再開' : '編みはじめる')}</button>
+    <button class="btn ${on || (p.steps.length && p.steps.every(x => x.done)) ? 'outline' : 'primary'} tbtn" data-action="timer">${on ? ic('pause') + '休憩' : ic('play') + (ms ? '再開' : '編みはじめる')}</button>
   </div>`;
 }
 const durInputs = (min = 0) => `<div class="dur"><input type="number" id="dH" min="0" inputmode="numeric" value="${min ? Math.floor(min / 60) : ''}" placeholder="0">時間<input type="number" id="dM" min="0" max="59" inputmode="numeric" value="${min ? min % 60 : ''}" placeholder="0">分</div>`;
@@ -1485,7 +1485,7 @@ function patternBody(p) {
     </ol>
     ${total ? '<p class="list-hint">工程を長押しすると、直したりワンポイントを付けたりできます</p>' : ''}
     <div class="actions">
-      <button class="btn primary" data-action="complete" ${total ? '' : 'disabled'}>${ic('award')}完成！記録する</button>
+      <button class="btn ${total && done === total ? 'primary' : 'outline'}" data-action="complete" ${total ? '' : 'disabled'}>${ic('award')}完成！記録する</button>
       <button class="btn outline" data-action="reset" ${done ? '' : 'disabled'}>${ic('reset')}チェックを外す</button>
     </div>
     <div class="section-title">${ic('book')}この作品の記録（${recs.length}）</div>
