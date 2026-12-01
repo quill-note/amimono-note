@@ -1708,7 +1708,7 @@ function recordForm(r, fromRun = false) {
       <div style="flex:1.6"><label class="label">編んだ時間</label><div class="dur"><input type="number" id="mH" min="0" inputmode="numeric" value="${r.timeMin ? Math.floor(r.timeMin / 60) : ''}" placeholder="0">時間<input type="number" id="mM" min="0" max="59" inputmode="numeric" value="${r.timeMin ? r.timeMin % 60 : ''}" placeholder="0">分</div></div>
       <div><label class="label">編んだ日</label><div class="dur"><input type="number" id="mWork" min="0" inputmode="numeric" value="${r.workDays || ''}" placeholder="-">日</div></div>
     </div>
-    <label class="label">全体の段数（工程から自動で入ります）</label>
+    <label class="label">編んだ段数（チェックしたところまで自動で入ります）</label>
     <div class="dur"><input type="number" id="mRows" min="0" inputmode="numeric" value="${r.rows || ''}" placeholder="-">段</div>
     ${mat}
     <label class="label">メモ</label><textarea id="mMemo" rows="3" placeholder="気づいたこと、次に気をつけることなど">${esc(r.memo || '')}</textarea>`;
@@ -1726,10 +1726,12 @@ const readForm = () => ({
 function openComplete(p) {
   pendingPhoto = undefined;
   const { done, total } = progressOf(p);
-  const warn = done < total ? `<p class="warn">未チェックの工程が ${total - done} 個あります。このまま記録しますか？</p>` : '';
+  // 途中で完成にするときは、チェックしたところまでの段数で記録する（何もチェックしていなければ全体の段数）
+  const all = totalRows(p.steps), got = rowsDone(p), rows = got > 0 ? got : all;
+  const warn = done < total ? `<p class="warn">${rows < all ? `チェックした${rows}段目までで記録します（全${all}段の予定）。` : `未チェックの工程が ${total - done} 個あります。`}このまま記録しますか？</p>` : '';
   modal.innerHTML = `<div class="sheet">
     <div class="sheet-title">${ic('award')}完成おめでとうございます</div>${warn}
-    ${recordForm({ ...(p.run || {}), start: p.startedAt || '', date: today(), timeMin: Math.round(elapsed(p) / 60000), workDays: (p.workDays || []).length, rows: totalRows(p.steps) }, true)}
+    ${recordForm({ ...(p.run || {}), start: p.startedAt || '', date: today(), timeMin: Math.round(elapsed(p) / 60000), workDays: (p.workDays || []).length, rows }, true)}
     <label class="checkline"><input type="checkbox" id="mReset" checked> チェックをすべて外して、また作れる状態にする</label>
     <div class="actions"><button class="btn" data-action="modal-close">やめる</button><button class="btn primary" data-action="modal-save">記録する</button></div>
   </div>`;
